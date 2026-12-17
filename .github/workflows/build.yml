@@ -25,6 +25,12 @@ jobs:
           sudo apt-get install -y git zip unzip autoconf automake libtool libltdl-dev pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev autopoint gettext
           pip install buildozer==1.6.0 setuptools cython==0.29.34
 
+      - name: Preparar Android
+        run: |
+          buildozer android debug || true
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0"
+
       - name: Compilar APK
         run: buildozer android debug
 
