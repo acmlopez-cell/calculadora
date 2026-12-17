@@ -27,12 +27,22 @@ jobs:
 
       - name: Preparar Android
         run: |
-          buildozer android debug || true
+          buildozer android debug > preparar.txt 2>&1 || true
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;37.0.0"
 
       - name: Compilar APK
-        run: buildozer android debug
+        run: |
+          buildozer android debug > registro.txt 2>&1 || true
+          ls bin/*.apk || echo "NO SE CREO EL APK"
+
+      - name: Ver error
+        run: |
+          ls bin/*.apk && exit 0
+          grep -iE "error|failed" registro.txt | tail -n 25 | cut -c1-200
+          echo "----- FINAL -----"
+          tail -n 25 registro.txt | cut -c1-200
+          exit 1
 
       - name: Subir APK
         uses: actions/upload-artifact@v6
