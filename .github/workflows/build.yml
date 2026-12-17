@@ -1,0 +1,35 @@
+name: Crear APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool libltdl-dev pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev autopoint gettext
+          pip install buildozer==1.6.0 setuptools cython==0.29.34
+
+      - name: Compilar APK
+        run: buildozer android debug
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: calculadora-apk
+          path: bin/*.apk
